@@ -648,12 +648,145 @@ F) ASAMA PLANI (her asama bagimsiz test edilebilir)
    yayin icin onay bekliyor.
  * 01.12.2026 K-43 vakit cikis uyarisi: npm test 142/142; e2e faz1/2/25/3/5/5b,
    vakit-cikis 8/8, a11y 0 bulgu. Yerel; yayin icin onay bekliyor.
+ * 01.12.2026 YAYIN (kullanici onayi: "tamam commitle ve canliya al"): 5935009
+   (K-40..K-43); test-guncelleme 22/22 (surum tanima derleme adina gore
+   duzeltildi); main d84a3d8..5935009, Vercel 'kaza-namazi-takip-uyg' BASARILI.
+ * 01.12.2026 Faz 6 plani yazildi (bolum 9); uygulama icin onay bekliyor.
  * 22.11.2026 YAYIN (kullanicinin acik onayiyla: "commitle ve canliya alalim
    ayni adrese"): d84a3d8 commit; main ileri sarildi (7614fae..d84a3d8) ve
    GitHub'a gonderildi; Vercel 'kaza-namazi-takip-uyg' dagitimi BASARILI.
    Not: depoya 7 Vercel projesi bagli (kaza-namazi, kaza-takip-etme vb.);
    hepsi ayni kodu yayinliyor. Geri donus: Vercel panelinde onceki dagitima
    "Promote/Rollback" (veri uyumlu, test-guncelleme.mjs ile dogrulandi).
+
+--------------------------------------------------------------------------------
+9. FAZ 6 PLANI — KENDİ ALAN ADI + DİYANET RESMÎ VAKİTLERİ + KAPALIYKEN BİLDİRİM
+   (01.12.2026, kullanıcı: "tm planla onu" — PLAN; uygulama için ayrı onay)
+--------------------------------------------------------------------------------
+ ÇÖZÜLECEK 3 SORUN (hepsi aynı altyapıyı istiyor)
+   S1. *.vercel.app bazı hatlarda engelli (X içi tarayıcıda ERR_SSL_PROTOCOL_ERROR;
+       bu bilgisayardan da TLS kesiliyor, vercel.com açılıyor) -> kendi alan adı.
+   S2. Vakitler hesaplanıyor; Diyanet'le saniye farkı yüzünden 30 örnekte 11 kez
+       1 dk geç (erken hiç yok, K-41). İl merkezi kullanılıyor, Diyanet ilçe bazlı.
+       -> Diyanet'in yayınladığı saatleri ilçe ilçe AYNEN kullanmak.
+   S3. Uygulama kapalıyken bildirim gelmiyor (zamanlayıcı telefonda) -> Web Push.
+   Not: bölüm 3'teki "hesap cihazda, sunucu yalnız gönderir" ilkesi korunur;
+   değişen tek şey vakit KAYNAĞI (hesap yerine Diyanet tablosu).
+
+ DOĞRULANMIŞ DIŞ GERÇEKLER (01.12.2026 okundu — uygulamadan önce tekrar bak)
+   Diyanet "Awqat Salah" API (https://awqatsalah.diyanet.gov.tr):
+   - Erişim BAŞVURUYLA: "Kullanıcı İstek ve Taahhüt Formu" doldurulup formdaki
+     adrese gönderilir; kullanıcı adı/şifreyi Diyanet verir.
+   - Giriş: POST /Auth/Login -> JWT (45 dk) + yenileme anahtarı (7 gün, her
+     kullanımda yenilenir): GET /Auth/RefreshToken/{refreshToken}.
+   - Yer: /api/Place/Countries, /States/{ülkeId}, /Cities/{ilId}, /CityDetail/{id}
+     (v2 sürümleri de var). Vakit: /api/PrayerTime/Daily|Weekly|Monthly/{ilçeId},
+     /Ramadan, /Eid, POST /api/PrayerTime/DateRange (yıllık). Kota: /api/Quota/My.
+   - KOTA ÇOK DÜŞÜK: "her bir hizmete (parametre bazında da ayrı ayrı olmak
+     üzere) 10 (on) sefer erişim"; DateRange "Yer Bazında Aylık 10 İstekle
+     sınırlıdır"; ilk 15 gün 100. -> Telefonlar Diyanet'e ASLA doğrudan gitmez;
+     sunucu ilçe başına yılda ~1 istekle çeker, önbellekten dağıtır.
+   - Okunamayanlar: yanıt alan adları, kullanım şartları (önbellekleme ve
+     kullanıcılara dağıtma izni) — form/kılavuz PDF'i okunamadı. BAŞVURUDAN
+     ÖNCE formdaki şartlar okunacak; önbellek+dağıtım izinli değilse plan değişir.
+   Vercel Hobby: zamanlanmış görev (cron) en sık GÜNDE 1 ve ±59 dk kayma ->
+     dakikalık bildirim için dış tetikleyici gerekir (cron-job.org vb.).
+     Hobby planı kişisel/ticari olmayan kullanım içindir (uygulama ücretsiz).
+   iOS Web Push: yalnız iOS 16.4+ ve ANA EKRANA EKLENMİŞ uygulamada; Safari
+     sekmesinde yok; izin bir kez reddedilirse tekrar sorulamaz. .ics yolu kalır.
+
+ MİMARİ
+     Telefon (PWA, <alan-adı>) ──/api/vakit──▶ Vercel fonksiyonları ──▶ Diyanet API
+          │  yıllık ilçe tablosu cihazda saklanır          │   (yalnız sunucu, ilçe
+          │  (çevrimdışı tüm yıl çalışır)                  │    başına yılda ~1 istek)
+          └──/api/push/abone (30 günlük olay listesi)──▶   ▼
+                                               Upstash Redis (ücretsiz katman):
+                                               ilçe tabloları · abonelikler · olay kuyruğu
+     cron-job.org ──her dakika──▶ /api/push/tick ──▶ zamanı gelenleri Web Push ile gönder
+     Diyanet şifresi + VAPID özel anahtarı + tetik sırrı yalnız Vercel ortam
+     değişkenlerinde; istemci kodunda ve depoda ASLA yok.
+
+ BİLEŞENLER
+   6.1 ALAN ADI
+       - Kullanıcı satın alır (ör. .com); Vercel → Settings → Domains → ekle; DNS
+         kaydı Vercel'in gösterdiği gibi. Uygulama kodu değişmez.
+       - vercel.app adresi ÇALIŞMAYA DEVAM EDER (kurulu uygulamalar ve veri orada).
+   6.2 VERİ TAŞIMA (sunucu gerekmez; alan adından hemen sonra yayınlanabilir)
+       - Veri tarayıcıda ADRESE bağlı -> yeni adreste boş görünür.
+       - Eski adreste kart: "Uygulama yeni adresine taşındı → Verilerimle taşı".
+         Mevcut yedek (backup.js) sıkıştırılıp linkin # kısmına konur
+         (# sonrası sunucuya HİÇ gitmez). Yeni adres açılınca mevcut "yedekten
+         yükle" doğrulamasıyla, ONAY ekranından sonra içe aktarır; # temizlenir.
+       - Yeni adreste zaten veri varsa üzerine yazmadan önce iki tarafın kalan
+         borcu yan yana gösterilip sorulur. Yedek dosyası yolu (elle) yine durur.
+   6.3 DİYANET VAKİT VEKİLİ (sunucu)
+       - Yer listesi (81 il + ilçeler, Diyanet kimlikleri) bir kez betikle çekilir,
+         uygulamaya sabit dosya olarak gömülür (çalışırken API'ye yer sorgusu yok).
+       - GET /api/vakit?ilce=<id>&yil=<yyyy>: önbellekte varsa onu, yoksa Diyanet
+         DateRange ile yılı çekip saklar ve döner. Aralıkta ertesi yıl önden çekilir.
+       - Kota sayacı + /api/Quota/My izlemesi; kota biterse önbellekten/eskiden
+         hizmet, yeni ilçe için "şimdilik hesaplanan vakit" yanıtı.
+   6.4 UYGULAMADA RESMÎ VAKİT
+       - Konum seçimi: il -> İLÇE (Diyanet listesi). GPS: en yakın ilçe önerilir,
+         kullanıcı onaylar. Elle koordinat: yalnız hesaplanan mod.
+       - Yıllık tablo cihazda saklanır; vakitler doğrudan tablodan. Kaynak etiketi:
+         "Diyanet resmî (ilçe)" ya da "Hesaplanan (yaklaşık)".
+       - YEDEK YOL: tablo yoksa (ilk açılış çevrimdışı, sunucu kapalı, ilçe dışı
+         konum) bugünkü hesap (K-40/41) kullanılır. Uygulama sunucu yüzünden
+         asla açılmaz hâle gelmez.
+       - Sapma ayarı korunur (varsayılan 0). Çıkış uyarısı (K-43) tablo saatleriyle.
+   6.5 WEB PUSH (uygulama kapalıyken)
+       - VAPID anahtarları; Ayarlar → Bildirimler açılınca abonelik alınır.
+       - Telefon önümüzdeki 30 günün olaylarını (saat + başlık + metin) gönderir;
+         uygulama her açılışta listeyi yeniler. 30 gün açılmazsa bildirim durur.
+       - tick (her dakika): zamanı gelen olaylar gönderilir ve silinir; ölü
+         abonelik (404/410) silinir. Aynı etiket (tag) -> uygulama açıkken
+         gelen yerel bildirimle ÇİFT bildirim olmaz.
+       - Bildirimi kapatmak = sunucudaki abonelik ve olaylar SİLİNİR.
+   6.6 GİZLİLİK (KVKK)
+       - Sunucuda: push adresi + anahtarları, olay saatleri/metinleri, ilçe kimliği
+         (yalnız tablo isteğinde, kullanıcıyla eşlenmeden). Ad, doğum tarihi,
+         kaza borcu, konum koordinatı GÖNDERİLMEZ (bildirim metnindeki "kalan
+         borç" bu yüzden sunucu bildirimlerinde YOK; yalnız uygulama açıkken).
+       - Ayarlar'da kısa aydınlatma metni; yedek dosyasına sunucu verisi girmez.
+
+ SIRA, KİM NE YAPAR
+   6.0 SEN: (1) alan adını seç/al, (2) Diyanet başvuru formunu oku ve gönder
+       (kimin adına: şahıs/kurum), (3) Upstash ve cron-job.org hesabı aç.
+       Diyanet cevabı gecikebilir -> 6.1/6.2 onu beklemez.
+   6.1 Alan adı bağlama ........................ BEN, seninle birlikte (panel)
+   6.2 Taşıma kartı + içe aktarma + testler ..... BEN  -> ayrı yayın onayı
+   6.3 Sunucu iskeleti + Diyanet vekili + testler  BEN  (Diyanet şifresi gelince)
+   6.4 İlçe seçimi + resmî tablo + yedek yol ..... BEN
+   6.5 Web Push + tick + testler ................ BEN
+   6.6 Ayrı preview adresinde 1 hafta gerçek telefonda kullanım -> yayın onayı
+   Her adım ayrı commit; canlıya her biri ayrı açık onayla (K-01 sürer).
+
+ KABUL ÖLÇÜTLERİ
+   - Örneklem ilçelerde (en az 10 il, 30 ilçe, 4 farklı ay) uygulamadaki saat
+     Diyanet sitesindekiyle BİREBİR aynı (0 dk fark).
+   - Sunucu kapalı / çevrimdışı: uygulama açılır, hesaplanan vakitle çalışır.
+   - Android'de uygulama kapalıyken vakit bildirimi en geç 1 dk gecikmeyle gelir;
+     bildirimi kapatınca sunucuda o aboneliğe ait kayıt kalmaz.
+   - Taşıma: veri kaybı 0 (test-guncelleme benzeri gerçek tarayıcı testi);
+     eski adres çalışmaya devam eder.
+   - Diyanet kotası normal kullanımda aşılmaz (ilçe başına yılda ~1-2 istek).
+
+ RİSKLER
+   R1 Diyanet başvurusu reddedilir/uzar ya da şartlar önbelleklemeye izin
+      vermez -> 6.1/6.2/6.5 yine yapılır; vakitler hesaplamada kalır (K-41).
+   R2 Diyanet API değişir/kapanır -> yedek yol (hesap) otomatik devreye girer.
+   R3 Ücretsiz katman sınırları (Upstash, cron-job.org) -> kurulumda doğrulanır;
+      kullanıcı sayısı büyürse ücretli katman ya da Cloudflare Workers'a geçiş.
+   R4 iOS kısıtı -> ana ekrana ekleme rehberi + .ics yolu kalır.
+   R5 Sırların sızması -> yalnız ortam değişkeni; tick ucu gizli anahtarla korunur.
+   R6 Yeni alan adına geçmeyen kullanıcılar -> eski adreste kalıcı kart.
+
+ AÇIK KARARLAR
+   Q-6 Alan adı ne olsun? (kısa, Türkçe karakter yok: ör. kazatakip.com)
+   Q-7 Diyanet başvurusu kimin adına yapılacak?
+   Q-8 GPS kullananlara en yakın ilçe otomatik mi seçilsin, onayla mı? (öneri: onayla)
+   Q-9 Sıra: önce 6.1+6.2 (engel sorunu hemen çözülür) sonra sunucu — önerilen.
 
 --------------------------------------------------------------------------------
 8. OZET / VARSAYILAN

@@ -54,7 +54,7 @@ dini doğruluğa hassastır.
 |---|---|---|
 | C-01 | Canlı uygulama (Vercel) bu süreçte **değişmez**: push, deploy, main'e commit yok | Sabit kural, K-01 |
 | C-02 | Git commit/push yalnızca **açık onayla** | Sabit kural |
-| C-03 | Sunucusuz; tüm veri cihazda (localStorage). Sunucu yalnızca Faz 4 Web Push için ve ayrı onayla | K-04, D1 |
+| C-03 | Sunucusuz; tüm veri cihazda (localStorage). Sunucu yalnızca Faz 6 için (Web Push + Diyanet vakit önbelleği), ayrı onayla; kişisel veri (borç, doğum tarihi, koordinat) sunucuya gitmez | K-04, D1, PLANLAMA §9 |
 | C-04 | Çevrimdışı tam çalışma (PWA) | Mevcut mimari |
 | C-05 | Vakit hesabı Diyanet yöntemi (adhan `Turkey`; ikindi asr-ı evvel — K-40) | Faz 2, K-40 |
 | C-06 | Nafile listesi yalnızca sahih nafileler (Teheccüd, Kuşluk, Evvâbin) | Faz 2 düzeltmesi |
@@ -128,7 +128,9 @@ dini doğruluğa hassastır.
 | FR-VKT-01 | Konum: 81 il listesi + GPS + elle koordinat. | M | ✅ K-13 |
 | FR-VKT-02 | 5 vakit + vitir + sahih nafile vakitleri Diyanet yöntemiyle hesaplanmalı. | M | ✅ C-05, C-06 |
 | FR-VKT-03 | Her vakit için ± dakika sapma ayarı. | S | ✅ D7 |
-| FR-VKT-04 | Gece yarısı otomatik yeniden hesaplama. | M | ✅ |
+| FR-VKT-04 | Gece yarısı otomatik yeniden hesaplama. | M | ✅ (K-42: öne gelince de) |
+| FR-VKT-05 | Hiçbir vakit Diyanet'ten erken gösterilmemeli; vakit çıkışından 10 dk önce uyarı. | M | ✅ K-41, K-43 |
+| FR-VKT-06 | İlçe seçimi ve Diyanet'in yayınladığı resmî saatlerin aynen kullanılması; sunucu yoksa hesaplanan vakte düşülmesi. | S | ⬜ Faz 6 (Diyanet başvurusu gerekli) |
 
 ### 5.4 Bildirimler (FR-BLD) — Faz 3 / Faz 4
 | ID | Gereksinim | Önc. | Durum |
@@ -138,7 +140,7 @@ dini doğruluğa hassastır.
 | FR-BLD-03 | Uygulama açıkken vakit girince bildirim gösterilmeli. | M | ✅ Faz 3 |
 | FR-BLD-04 | Seçili vakitler için alarmlı `.ics` takvim dosyası indirilebilmeli (uygulama kapalıyken de çalışan sunucusuz yol). | S | ✅ Faz 3 |
 | FR-BLD-05 | Bildirimden sayaç artırma **varsayılan kapalı**, açıkça onaylanırsa çalışmalı. | C | ⬜ Ertelendi (K-22): yanlışlıkla kaza düşme riski |
-| FR-BLD-06 | Uygulama kapalıyken Web Push. | C | ⬜ Faz 4, **ayrı onay** (C-03) |
+| FR-BLD-06 | Uygulama kapalıyken Web Push. | S | ⬜ Faz 6, **ayrı onay** (C-03); iOS yalnız ana ekrana eklenmişse |
 | FR-BLD-07 | Ana ekran ikonunda kalan borç rozeti (Badging API, destekleyen cihazlarda). | C | ⬜ |
 | FR-BLD-08 | Doğum günü tebriği: Miladî/Hicrî doğum gününde yılda bir kez bildirim; uygulama kapalıyken için 10 yıllık takvim dosyası; 29 Şubat ve Hicrî 30 kenar durumları doğru. | S | ✅ K-29 |
 | FR-BLD-09 | Kurulumda doğum tarihi girmeyen kullanıcıya sonradan sorulmalı (Takip ekranında kapatılabilir kart) ve Ayarlar → Profil'den her zaman eklenip değiştirilebilmeli; borç hesabı değişmemeli. | S | ✅ K-36 |
@@ -223,6 +225,7 @@ TD-01/TD-02 çözülmeden v2'nin hiçbir zaman güvenle yayına alınamaması.
 | 3 | Bildirimler (açıkken) + `.ics` + izin akışı; bildirim kodunun tek serviste toplanması | FR-BLD-01..05, TD-07 | ✅ |
 | 4 | Web Push — ayrı dal, ayrı Vercel preview, **ayrı onay** | FR-BLD-06 | ⬜ |
 | 5 | Görsel olgunlaştırma + cila: tasarım token'ları, takip ekranı sadeleştirme, erişilebilirlik denetimi, hicri geri sayım, paylaşım, öneri/hedef | FR-UX-*, FR-TAK-07/08, FR-OZT-05, NFR-03/06 | ✅ |
+| 6 | Kendi alan adı + veri taşıma · Diyanet resmî vakitleri (ilçe) · Web Push (Faz 4'ün yerini alır) — PLANLAMA §9 | FR-VKT-06, FR-BLD-06 | ⬜ Plan |
 
 Her faz için **Bitti Tanımı (Definition of Done):**
 1. İlgili gereksinimlerin kabul ölçütleri sağlandı.
