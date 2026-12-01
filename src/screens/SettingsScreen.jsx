@@ -78,7 +78,7 @@ export default function SettingsScreen({
             <div className="flex-1">
               <h2 className="text-sm font-bold text-zinc-100">Vakit Hesabı</h2>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                Diyanet (Hanefi) · 5 vakit + vitir + nafile
+                Diyanet takvimi · 5 vakit + vitir + nafile
               </p>
             </div>
           </div>

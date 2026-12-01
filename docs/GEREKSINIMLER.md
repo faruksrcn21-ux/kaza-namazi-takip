@@ -56,7 +56,7 @@ dini doğruluğa hassastır.
 | C-02 | Git commit/push yalnızca **açık onayla** | Sabit kural |
 | C-03 | Sunucusuz; tüm veri cihazda (localStorage). Sunucu yalnızca Faz 4 Web Push için ve ayrı onayla | K-04, D1 |
 | C-04 | Çevrimdışı tam çalışma (PWA) | Mevcut mimari |
-| C-05 | Vakit hesabı Diyanet yöntemi (adhan `Turkey` + Hanefi) | Faz 2 |
+| C-05 | Vakit hesabı Diyanet yöntemi (adhan `Turkey`; ikindi asr-ı evvel — K-40) | Faz 2, K-40 |
 | C-06 | Nafile listesi yalnızca sahih nafileler (Teheccüd, Kuşluk, Evvâbin) | Faz 2 düzeltmesi |
 | C-07 | Arayüz dili Türkçe | — |
 | C-08 | Ek bağımlılıklarda tutumlu olunur (grafik elle SVG) | K-14 |
@@ -177,7 +177,7 @@ dini doğruluğa hassastır.
 | NFR-05 | Gizlilik | Kişisel veri (doğum tarihi, borç, konum) cihaz dışına çıkmamalı. Analitik yalnızca anonim sayfa görüntüleme. | Ağ isteği incelemesi |
 | NFR-06 | Erişilebilirlik | WCAG 2.2 AA: metin kontrastı ≥ 4.5:1, dokunma hedefi ≥ 24×24 px (2.5.8; ana eylemler ≥ 44×44), tüm düğmelerde erişilebilir ad. | `tools/test-a11y.mjs` (axe-core, 4 ekran): ciddi/kritik ihlal 0 ✅ (K-28) |
 | NFR-07 | Uyumluluk | iOS Safari 16.4+, Android Chrome son 2 sürüm; 360 px genişlikte yatay kaydırma yok. | Cihaz/emülatör testi |
-| NFR-08 | Doğruluk | Vakitler Diyanet takvimiyle ±2 dk içinde olmalı. | 5 il × 4 mevsim tarihi karşılaştırma testi |
+| NFR-08 | Doğruluk | Vakitler Diyanet takvimiyle ±2 dk içinde olmalı. | `src/utils/prayerTimes.test.js`: resmî Diyanet değerleri (3 il × kış/yaz) — en fazla 1 dk ✅ (K-40) |
 | NFR-09 | Doğruluk | Borç hesaplama formülü (gün × vakit) dini kaynakla tutarlı ve birim testli olmalı. | `prayerCalculations` birim testleri |
 | NFR-10 | Bakım | İş mantığı (`utils/`) birim testle korunmalı; `npm test` tek komutla çalışmalı. | utils kapsama ≥ %80 |
 | NFR-11 | Kullanılabilirlik | Yeni kullanıcı kurulumu 1 dakikadan kısa sürede bitirebilmeli. | 3 kişiyle gayriresmî kullanılabilirlik testi |

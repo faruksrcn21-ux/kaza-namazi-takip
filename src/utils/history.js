@@ -192,8 +192,8 @@ export const sortedDays = (history = {}) =>
  * @param {number} bucketCount - kaç sütun gösterilecek
  * @returns {Array<{ key, label, kaza, bulk, kalan, toplam }>}  toplam = kılınan (K-34)
  */
-export const buildBuckets = (history, period, bucketCount) => {
-  const today = todayKey()
+export const buildBuckets = (history, period, bucketCount, now = new Date()) => {
+  const today = todayKey(now)
   const days = sortedDays(history)
 
   if (period === 'day') {

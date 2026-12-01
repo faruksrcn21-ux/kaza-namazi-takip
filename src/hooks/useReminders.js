@@ -63,7 +63,7 @@ export function useReminders({ location, offsets, settings, counts, onNotificati
         showAppNotification(title, {
           body,
           tag: e.key,
-          data: { prayerId: e.kind === 'vakit' ? e.id : null, key: e.key },
+          data: { prayerId: e.kind === 'vakit' || e.kind === 'cikis' ? e.id : null, key: e.key },
           onClick: (data) => clickRef.current?.(data)
         })
       }

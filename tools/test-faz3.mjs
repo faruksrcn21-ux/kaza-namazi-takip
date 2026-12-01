@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
+import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Rounding } from 'adhan'
 
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 const ORIGIN = 'http://localhost:4173'
@@ -131,7 +131,10 @@ try {
   check('ics dosyasi indi', icsFiles.length === 1, icsFiles.join(','))
   const ics = icsFiles[0] ? readFileSync(join(DOWNLOADS, icsFiles[0]), 'utf8') : ''
   const vevents = (ics.match(/BEGIN:VEVENT/g) || []).length
-  check('ics: 7 gun x 6 vakit civari etkinlik', vevents >= 36 && vevents <= 42, vevents)
+  // K-43: her farz vakit için ayrıca "çıkmasına 10 dk" etkinliği (son günün yatsısı hariç)
+  const cikis = (ics.match(/SUMMARY:[^\r\n]*çıkmasına 10 dk/g) || []).length
+  check('ics: 7 gun x 6 vakit civari etkinlik', vevents - cikis >= 36 && vevents - cikis <= 42, vevents - cikis)
+  check('ics: vakit cikis etkinlikleri (7 gun x 5 civari)', cikis >= 28 && cikis <= 35, cikis)
   check('ics: CRLF + alarm 10 dk once', ics.includes('\r\n') && ics.includes('TRIGGER:-PT10M'))
   check('ics: Teheccud etkinligi var', ics.includes('SUMMARY:Teheccüd vakti (nafile)'))
 
@@ -145,9 +148,11 @@ try {
   check('SW tiklama isleyicisi yayinda ve ice aktarildi', swFile && swImport)
 
   // ── 6b) Zamanlayıcı gerçekten tetikleniyor mu? Sayfa saatini Konya öğlesinden 25 sn önceye al ──
-  // Öğle vakti uygulamadan bağımsız olarak burada adhan ile hesaplanır (Diyanet/Turkey + Hanefi).
+  // Öğle vakti uygulamadan bağımsız olarak burada adhan ile hesaplanır (Diyanet/Turkey).
+  // K-41: uygulama vakit girişlerini YUKARI yuvarlar; burada da aynı kural.
   const params = CalculationMethod.Turkey()
-  params.madhab = Madhab.Hanafi
+  params.madhab = Madhab.Shafi
+  params.rounding = Rounding.Up
   const dhuhr = new PrayerTimes(new Coordinates(37.87, 32.48), new Date('2026-11-19T09:00:00Z'), params).dhuhr
   const offsetMs = dhuhr.getTime() - 25 * 1000 - Date.now()
   const { identifier: clockScript } = await send('Page.addScriptToEvaluateOnNewDocument', {

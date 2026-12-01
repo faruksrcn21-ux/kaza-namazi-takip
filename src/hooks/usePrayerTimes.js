@@ -13,8 +13,19 @@ export const usePrayerTimes = (location, offsets) => {
     const midnight = new Date(now)
     midnight.setHours(24, 0, 5, 0)
     const ms = midnight.getTime() - now.getTime()
-    const timer = setTimeout(() => setTodayKey(new Date().toDateString()), ms)
-    return () => clearTimeout(timer)
+    const refresh = () => setTodayKey(new Date().toDateString())
+    const timer = setTimeout(refresh, ms)
+    // Telefon uykudayken zamanlayıcı donabilir: uygulama öne gelince tarihi yeniden kontrol et
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', refresh)
+    }
   }, [todayKey])
 
   return useMemo(() => {

@@ -6,6 +6,8 @@
  * RFC 5545: CRLF satır sonu, 75 bayttan uzun satırlar katlanır, metin kaçışları.
  */
 
+import { reminderText } from './reminders'
+
 const CRLF = '\r\n'
 
 /** RFC 5545 TEXT kaçışı. */
@@ -75,6 +77,27 @@ export function buildIcs(events, opts = {}) {
         'ACTION:DISPLAY',
         `TRIGGER:PT${e.alarmHour ?? 9}H`,
         `DESCRIPTION:${escapeText(e.summary)}`,
+        'END:VALARM',
+        'END:VEVENT'
+      )
+      continue
+    }
+    if (e.kind === 'cikis') {
+      // K-43: etkinlik = vaktin son 10 dakikası; alarm başlangıçta
+      const t = reminderText(e)
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${e.key.replace(/[^A-Za-z0-9@-]/g, '')}@kaza-namazi-takip`,
+        `DTSTAMP:${icsDate(now)}`,
+        `DTSTART:${icsDate(e.at)}`,
+        `DTEND:${icsDate(e.prayerTime)}`,
+        `SUMMARY:${escapeText(t.title)}`,
+        `DESCRIPTION:${escapeText(t.body)}`,
+        'TRANSP:TRANSPARENT',
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'TRIGGER:PT0M',
+        `DESCRIPTION:${escapeText(t.title)}`,
         'END:VALARM',
         'END:VEVENT'
       )

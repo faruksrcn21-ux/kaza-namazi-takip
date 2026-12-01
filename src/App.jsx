@@ -11,6 +11,7 @@ import { useLocalStorage } from './hooks/useLocalStorage'
 import { useHistory } from './hooks/useHistory'
 import { useReminders } from './hooks/useReminders'
 import { useBirthdayGreeting } from './hooks/useBirthdayGreeting'
+import { useVakitCikis } from './hooks/useVakitCikis'
 import { useTheme } from './hooks/useTheme'
 import {
   STORAGE_KEY_LOCATION,
@@ -146,6 +147,9 @@ export default function App() {
     counts,
     onNotificationClick: focusPrayer
   })
+
+  // ⏳ Vaktin çıkmasına 10 dk uyarısı (K-43) — bildirimden bağımsız, ekranda
+  const vakitCikis = useVakitCikis(onboardingDone ? location : null, offsets)
 
   // 🎂 Doğum günü tebriği (K-29)
   useBirthdayGreeting({
@@ -291,6 +295,7 @@ export default function App() {
             onEnableBirthdayGreeting={enableBirthdayGreeting}
             onBirthDateSave={setBirthDate}
             onSuggest={(id) => setHighlightId(id)}
+            vakitCikis={vakitCikis}
           />
         )}
 

@@ -1,14 +1,15 @@
 ================================================================================
  KAZA NAMAZI TAKİP — GELİŞTİRME PLANLAMASI
- Tarih: 19.10.2026 | Güncelleme: 19.11.2026 | Durum: Faz 0-3, 2.5 ve 5 TAMAM · Sıradaki: Faz 4 (ayrı onayla) / yayın hazırlığı
+ Tarih: 19.10.2026 | Güncelleme: 19.11.2026 | Durum: v2 CANLIDA (22.11.2026) · Sıradaki: Faz 4 (ayrı onayla)
  Gereksinimler (SRS): docs/GEREKSINIMLER.md
 ================================================================================
 
 --------------------------------------------------------------------------------
 0. SABİT KURALLAR
 --------------------------------------------------------------------------------
- * CANLI UYGULAMA (https://kaza-namazi-takip-uyg.vercel.app/) HİÇ DEĞİŞMEYECEK.
-   Bu süreçte deploy, push veya canlıya commit YAPILMAYACAK.
+ * CANLI UYGULAMA (https://kaza-namazi-takip-uyg.vercel.app/): v2, kullanıcının AÇIK
+   ONAYIYLA 22.11.2026'da yayına alındı (bkz. ilerleme günlüğü). Bundan sonraki her
+   push/deploy yine yalnızca açık onayla yapılır.
  * Çalışma branch'i: feat/summary-phase (main'den açıldı, main'de değişiklik YOK).
  * Mevcut 10 değiştirilmiş dosya + UndoToast.jsx branch üzerinde
    COMMIT EDİLMEDEN duruyor; yeni özelliklerle birlikte commit'lenecek.
@@ -167,6 +168,40 @@
                        karsilastirildi, secilen SADE/NOTR: tum vakitlerde ayni renk
                        (koyu temada kum beyazi, acik temada koyu murekkep). Renk
                        simgelerde (K-38) kalir. prayers.js numberColor alani kaldirildi.
+ K-40  IKINDI HATASI (22.11.2026, kullanici bildirdi): Faz 2'den beri ikindi
+                       Madhab.Hanafi (asr-i sani) ile hesaplaniyordu; Diyanet takvimi
+                       ASR-I EVVEL kullanir. Sapma kisin ~40 dk, yazin ~75 dk (gec).
+                       Duzeltme: Madhab.Shafi (yalniz ikindi formulu; diger vakitler
+                       ayni). Ayarlar etiketi "Diyanet (Hanefi)" -> "Diyanet takvimi".
+                       Dogrulama: resmi Diyanet sitesinden Istanbul/Ankara/Izmir,
+                       22.11 ve 21.06.2026 degerleri -> tum vakitler en fazla 1 dk fark.
+                       Kalici test: src/utils/prayerTimes.test.js (NFR-08 artik olculuyor).
+                       Not: C-05'teki "Turkey + Hanefi" ifadesi bu karar ile duzeltildi.
+ K-41  VAKIT YUVARLAMA (01.12.2026, kullanici onayi: "tamam oyle yap"):
+                       Kutuphane en yakin dakikaya yuvarliyordu -> 30 karsilastirmanin
+                       6'sinda vakit Diyanet'ten 1 dk ERKEN (ikindi/aksam/yatsi; aksam
+                       erken = iftar erken). Simdi: ogle/ikindi/aksam/yatsi (ve gunes,
+                       teheccud) YUKARI yuvarlanir -> erken 0, en cok 1 dk gec.
+                       Sabah = imsak (oruc icin gec riskli) -> en yakin dakika kalir
+                       (6/6 Diyanet ile ayni). Test: prayerTimes.test.js "hicbir vakit
+                       Diyanet'ten erken degil" + "aksam 6/6 birebir".
+                       Bilinen sinir: il merkezi koordinati; Diyanet ilce bazli yayinlar.
+ K-42  GUN DEGISIMI (01.12.2026): usePrayerTimes gece yarisi zamanlayicisina ek
+                       olarak uygulama one gelince (visibilitychange/focus) tarihi
+                       yeniden kontrol eder; uyku sonrasi dunun vakitleri gorunmez.
+ K-43  VAKIT CIKIS UYARISI (01.12.2026, kullanici: "10 dk kala olsun"):
+                       Cikis = sonraki vaktin girisi, AMA ham saatten ASAGI yuvarlanir
+                       (giris yukari) -> ikindi 15:24:15 ise ogle 15:24'te cikar, ikindi
+                       15:25'te girer; aradaki dakikada "cikti, bekle" gosterilir.
+                       Sabah -> gunes; yatsi -> ertesi gun imsak. Sonraki vaktin sapmasi
+                       cikisa da uygulanir.
+                       Ekran: Takip ustunde serit (10 dk: altin, son 3 dk: kirmizi,
+                       gecis: notr). Bildirimden bagimsiz, her zaman.
+                       Bildirim + .ics: "X vaktinin cikmasina 10 dk" (Ayarlar'da ac/kapat,
+                       varsayilan acik, yalniz secili farz vakitler). Kapali uygulamaya
+                       bildirim ayni sinirda (sunucu yok) -> .ics yolu.
+                       Fikhi hukum metni YOK (ör. "yetisemeyeceksen baslama") — kaynaksiz.
+                       Test: vakitCikis.test.js (15), tools/test-vakit-cikis.mjs (8).
 
 --------------------------------------------------------------------------------
 1. MEVCUT MİMARİNİN GERÇEK HÂLİ
@@ -606,6 +641,19 @@ F) ASAMA PLANI (her asama bagimsiz test edilebilir)
    eski) de veri kaybisiz; eski surum yeni surumun yazdigi veriyle calisiyor.
    SART: yeni surum AYNI adrese (ayni Vercel projesi/alan adi) yayinlanmali;
    farkli adres = farkli tarayici deposu = veri gorunmez.
+ * 22.11.2026 K-40 ikindi duzeltmesi (yerel; yayin icin onay bekliyor): npm test
+   120/120 (Diyanet referans testleri dahil); e2e faz1/2/3/5b gecti.
+ * 01.12.2026 K-41 yukari yuvarlama + K-42 gun degisimi + shareCard testi tarihe
+   bagliydi (buildBuckets artik `now` alir). npm test 127/127, build OK. Yerel;
+   yayin icin onay bekliyor.
+ * 01.12.2026 K-43 vakit cikis uyarisi: npm test 142/142; e2e faz1/2/25/3/5/5b,
+   vakit-cikis 8/8, a11y 0 bulgu. Yerel; yayin icin onay bekliyor.
+ * 22.11.2026 YAYIN (kullanicinin acik onayiyla: "commitle ve canliya alalim
+   ayni adrese"): d84a3d8 commit; main ileri sarildi (7614fae..d84a3d8) ve
+   GitHub'a gonderildi; Vercel 'kaza-namazi-takip-uyg' dagitimi BASARILI.
+   Not: depoya 7 Vercel projesi bagli (kaza-namazi, kaza-takip-etme vb.);
+   hepsi ayni kodu yayinliyor. Geri donus: Vercel panelinde onceki dagitima
+   "Promote/Rollback" (veri uyumlu, test-guncelleme.mjs ile dogrulandi).
 
 --------------------------------------------------------------------------------
 8. OZET / VARSAYILAN

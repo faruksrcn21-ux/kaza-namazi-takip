@@ -3,13 +3,12 @@
 // telefona kurulu uygulamadaki gibi gerçekleşir.
 // Hazırlık (canlı sürümü ayrı klasörde derle):
 //   git archive main | tar -x -C <klasör>
-//   <klasör>
-ode_modules → bu projenin node_modules'una bağlantı (junction), sonra orada `npx vite build`
+//   <klasör>/node_modules → bu projenin node_modules'una bağlantı (junction), sonra orada `npx vite build`
 //   (Bağlantıyı kaldırırken YALNIZ bağlantıyı sil: [System.IO.Directory]::Delete(yol) — rm -rf hedefi siler!)
 // Kullanım: npm run build && node tools/test-guncelleme.mjs <klasör>
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -58,7 +57,13 @@ const ready = async () => {
 }
 const reload = async () => { await send('Page.reload'); await sleep(400); await ready(); await sleep(500) }
 const storage = () => ev(`Object.fromEntries(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]))`)
-const isV2 = () => ev(`!!document.querySelector('[data-testid="today-card"]')`)
+// Hangi derleme açık? Her derlemenin giriş dosyası adı (assets/index-<hash>.js) farklıdır;
+// özellik varlığına bakmak canlı da v2 olunca işe yaramıyordu (01.12.2026).
+const entryOf = (dir) => readFileSync(join(dir, 'dist', 'index.html'), 'utf8').match(/assets\/index-[\w-]+\.js/)?.[0]
+const NEW_ENTRY = entryOf(V2_DIR)
+const OLD_ENTRY = entryOf(V1_DIR)
+if (!NEW_ENTRY || !OLD_ENTRY || NEW_ENTRY === OLD_ENTRY) throw new Error(`Derlemeler ayirt edilemiyor: ${OLD_ENTRY} / ${NEW_ENTRY}`)
+const isV2 = () => ev(`!!document.querySelector('script[src*="${NEW_ENTRY}"]')`)
 const shownTotal = () => ev(`(() => { const t = document.body.textContent.match(/Toplam Kalan Kaza Borcu\\s*([\\d.]+)/i); return t ? t[1] : null })()`)
 const shownPct = () => ev(`(document.body.textContent.match(/%(\\d+)\\s*tamamlandı/) || [])[1] || null`)
 const pressMinus = async (name, times = 1) => {

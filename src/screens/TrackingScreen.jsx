@@ -7,6 +7,7 @@ import InstallPrompt from '../components/InstallPrompt'
 import BirthdayBanner from '../components/BirthdayBanner'
 import TodayCard from '../components/TodayCard'
 import BirthdayPrompt from '../components/BirthdayPrompt'
+import VakitCikisBanner from '../components/VakitCikisBanner'
 
 /**
  * "Takip" sekmesi — mevcut ana ekran.
@@ -30,7 +31,8 @@ export default function TrackingScreen({
   onSuggest,
   birthdayGreetingEnabled,
   onEnableBirthdayGreeting,
-  onBirthDateSave
+  onBirthDateSave,
+  vakitCikis
 }) {
   const todayTotal = Object.values(todayKaza || {}).reduce((s, n) => s + (n || 0), 0)
 
@@ -63,6 +65,9 @@ export default function TrackingScreen({
           <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-500/30" />
         </div>
       </header>
+
+      {/* ⏳ Vaktin çıkmasına 10 dk (K-43) */}
+      <VakitCikisBanner state={vakitCikis} />
 
       {/* Bugün: hicrî tarih · kılınan · öneri · mübarek gün (Faz 5) */}
       <TodayCard todayTotal={todayTotal} counts={counts} onSuggest={onSuggest} goal={dailyGoal} />

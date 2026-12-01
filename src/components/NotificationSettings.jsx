@@ -7,6 +7,7 @@ import {
 } from '../utils/notifications'
 import { buildReminderEvents, formatClock, LEAD_OPTIONS, REMINDER_TARGETS } from '../utils/reminders'
 import { buildIcs, icsFileName } from '../utils/ics'
+import { EXIT_WARN_MIN } from '../utils/vakitCikis'
 import { deliverFile } from '../utils/download'
 import { daysAround, hasCoords, upcomingEvents } from '../hooks/useReminders'
 
@@ -232,6 +233,16 @@ export default function NotificationSettings({ settings, onChange, location, off
               onChange={(v) => update({ leadMinutes: v })}
               format={(v) => (v === 0 ? 'Vaktinde' : `${v} dk önce`)}
             />
+          </div>
+
+          <div className="grid">
+            <Chip
+              active={settings.exitWarning}
+              onClick={() => update({ exitWarning: !settings.exitWarning })}
+              sub="Seçili farz vakitler için · takvim dosyasına da eklenir"
+            >
+              Vakit çıkmadan {EXIT_WARN_MIN} dk önce uyar
+            </Chip>
           </div>
 
           {on && (

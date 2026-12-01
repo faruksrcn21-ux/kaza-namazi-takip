@@ -6,6 +6,8 @@
  * takvim dosyası (ics.js) aynı olay listesini kullanır.
  */
 
+import { EXIT_WARN_MIN, vakitWindows } from './vakitCikis'
+
 export const REMINDER_TARGETS = [
   { id: 'sabah', name: 'Sabah', kind: 'vakit' },
   { id: 'ogle', name: 'Öğle', kind: 'vakit' },
@@ -32,6 +34,7 @@ export const DEFAULT_REMINDER_SETTINGS = {
     evvabin: false
   },
   leadMinutes: 0,
+  exitWarning: true, // K-43: vakit çıkmadan EXIT_WARN_MIN dk önce uyar
   birthday: false // doğum günü tebriği (K-29) — vakit hatırlatmalarından bağımsız
 }
 
@@ -50,6 +53,7 @@ export function normalizeReminderSettings(raw) {
     enabled: raw.enabled === true,
     targets,
     leadMinutes: LEAD_OPTIONS.includes(raw.leadMinutes) ? raw.leadMinutes : d.leadMinutes,
+    exitWarning: raw.exitWarning !== false,
     birthday: raw.birthday === true
   }
 }
@@ -89,6 +93,23 @@ export function buildReminderEvents(days, settings) {
       })
     }
   }
+  // K-43: "vaktin çıkmasına 10 dk" — yalnız seçili farz vakitler için
+  if (s.exitWarning) {
+    for (const w of vakitWindows(days)) {
+      if (!s.targets[w.id]) continue
+      const key = `cikis-${w.id}@${minuteKey(w.end)}`
+      if (byKey.has(key)) continue
+      byKey.set(key, {
+        key,
+        id: w.id,
+        name: w.name,
+        kind: 'cikis',
+        prayerTime: w.end, // çıkış anı
+        at: new Date(w.end.getTime() - EXIT_WARN_MIN * MIN),
+        leadMinutes: EXIT_WARN_MIN
+      })
+    }
+  }
   return [...byKey.values()].sort((a, b) => a.at - b.at)
 }
 
@@ -122,6 +143,12 @@ export const formatClock = (date, timeZone = 'Europe/Istanbul') =>
  */
 export function reminderText(event, ctx = {}) {
   const clock = formatClock(event.prayerTime)
+  if (event.kind === 'cikis') {
+    return {
+      title: `${event.name} vaktinin çıkmasına ${event.leadMinutes} dk`,
+      body: `Çıkış saati: ${clock}. Henüz kılmadıysan şimdi kıl.`
+    }
+  }
   const early = event.leadMinutes > 0
   if (event.kind === 'nafile') {
     return {

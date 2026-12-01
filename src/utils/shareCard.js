@@ -17,7 +17,7 @@ export const SHARE_H = 1350
 export function buildShareData({ history: rawHistory = {}, totalRemaining = 0, initialTotal = 0, showRemaining = false, now = new Date() }) {
   const history = normalizeHistory(rawHistory)
   const percent = progressPercent(initialTotal, totalRemaining)
-  const last7 = buildBuckets(history, 'day', 7)
+  const last7 = buildBuckets(history, 'day', 7, now)
   const weekTotal = last7.reduce((s, b) => s + (b.kaza || 0), 0)
   const today = history[todayKey(now)]
   const todayTotal = today ? Object.values(today.kaza || {}).reduce((s, n) => s + (n || 0), 0) : 0
